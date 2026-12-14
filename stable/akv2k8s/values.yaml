@@ -70,7 +70,7 @@ controller:
     # -- Image repository that contains the controller image
     repository: spvest/azure-keyvault-controller
     # -- Image tag
-    tag: 1.8.4
+    tag: 1.9.0
     # -- Image pull policy for controller
     pullPolicy: IfNotPresent
 
@@ -196,7 +196,7 @@ env_injector:
     # -- Image repository that contains the env-injector image
     repository: spvest/azure-keyvault-webhook
     # -- Image tag
-    tag: 1.8.4
+    tag: 1.9.0
     # -- Image pull policy for env-injector
     pullPolicy: IfNotPresent
 
@@ -207,7 +207,7 @@ env_injector:
     # -- Image repository that contains the vaultenv image
     repository: spvest/azure-keyvault-env
     # -- Image tag
-    tag: 1.8.4
+    tag: 1.9.0
     # -- Image pull policy for vaultenv
     pullPolicy: IfNotPresent
 
@@ -273,6 +273,21 @@ env_injector:
     externalMtlsPort: 9443
     # -- Internal auth service mtls port (set to larger than 1024 when running without privileges)
     internalMtlsPort: 9443
+
+  networkPolicy:
+    # -- Enable the env-injector ingress NetworkPolicy
+    enabled: false
+    # -- Allowed peers for the internal webhook TLS port. Set to `[]` to omit this rule.
+    webhookFrom:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+        podSelector:
+          matchLabels:
+            app: konnectivity-agent
+    # -- Allowed peers for the internal HTTP and mTLS ports. Defaults to pods in all namespaces. Set to `[]` to omit this rule.
+    httpAndMtlsFrom:
+      - namespaceSelector: {}
 
   # Override metrics settings from global.metrics
   metrics:
