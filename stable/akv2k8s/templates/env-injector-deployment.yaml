@@ -93,10 +93,22 @@ spec:
             value: {{ $keyVaultAuth }}
           - name: USE_AUTH_SERVICE
             value: {{ .Values.env_injector.authService | quote }}
+          {{- if not .Values.watchAllNamespaces }}
+          - name: CERTIFICATE_WATCH_NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
+          {{- end }}
           - name: AZUREKEYVAULT_ENV_IMAGE
             value: {{ .Values.env_injector.envImage.repository }}:{{ .Values.env_injector.envImage.tag }}
           - name: DOCKER_IMAGE_INSPECTION_TIMEOUT
             value: {{ .Values.env_injector.dockerImageInspection.timeout | quote }}
+          - name: AKV2K8S_TRUSTED_REGISTRIES
+            value: {{ join "," .Values.env_injector.dockerImageInspection.trustedRegistries | quote }}
+          - name: AKV2K8S_NAMESPACE_LABEL
+            value: {{ .Values.env_injector.namespaceLabelSelector.label.name | quote }}
+          - name: AKV2K8S_NAMESPACE_VALUE
+            value: {{ .Values.env_injector.namespaceLabelSelector.label.value | quote }}
           - name: METRICS_ENABLED
             value: {{ default .Values.global.metrics.enabled .Values.env_injector.metrics.enabled | quote }}
           {{- range $key, $value := .Values.global.env }}

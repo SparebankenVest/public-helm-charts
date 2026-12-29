@@ -12,6 +12,11 @@ metadata:
   labels:
     {{- include "akv2k8s.labels" . | nindent 4 }}
 rules:
+{{- if and .Values.env_injector.enabled .Values.env_injector.authService .Values.env_injector.certificate.renewPodCertificates }}
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get"]
+{{- end }}
 - apiGroups:
   - spv.no
   resources:

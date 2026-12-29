@@ -1,8 +1,26 @@
 # akv2k8s Helm Chart (Helm 3)
 
+> [!WARNING]
+> **akv2k8s is deprecated.** This is the final chart release from the current maintainers. We will not publish further security updates. Plan to migrate or maintain an independent fork.
+
+## Upgrading to 2.9.1
+
+Before upgrading, list the exact registry hosts that require authenticated image inspection. The default is anonymous HTTPS. Containers with explicit commands skip image inspection.
+
+```yaml
+env_injector:
+  dockerImageInspection:
+    trustedRegistries:
+      - myregistry.azurecr.io
+```
+
+Review existing output ownership and shared keys. Keep `certificate.caGeneration` unchanged under `env_injector` to reuse the generated CA during an online Helm upgrade. Offline rendering cannot retrieve the existing CA. Certificate renewal requires the controller to have `get` on Pods.
+
+**Recreate injected Pods after upgrading.** See the [application upgrade guide and remaining trust boundary](https://github.com/SparebankenVest/azure-key-vault-to-kubernetes/blob/master/CHANGELOG-1.9.md#version-191).
+
 A Helm chart that deploys akv2k8s Controller and Env-Injector to Kubernetes
 
-![Version: 2.9.0](https://img.shields.io/badge/Version-2.9.0-informational?style=flat-square) ![AppVersion: 1.9.0](https://img.shields.io/badge/AppVersion-1.9.0-informational?style=flat-square)
+![Version: 2.9.1](https://img.shields.io/badge/Version-2.9.1-informational?style=flat-square) ![AppVersion: 1.9.1](https://img.shields.io/badge/AppVersion-1.9.1-informational?style=flat-square)
 
 This chart will install:
   * a Controller for syncing AKV secrets to Kubernetes secrets
@@ -14,18 +32,18 @@ For more information and installation instructions see the official documentatio
 
 | Helm Chart                         | Controller | Env Injector | CA Bundle Controller | Env Injector Sidecar |
 | ---------------------------------- | ---------- | ------------ | -------------------- | -------------------- |
-| `2.9.0` | `1.9.0`    | `1.9.0`      | `removed`            | `1.9.0`              |
-| `2.8.5` | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
-| `2.8.4` | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
-| `2.8.3` | `1.8.3`    | `1.8.3`      | `removed`            | `1.8.3`              |
-| `2.8.2` | `1.8.2`    | `1.8.2`      | `removed`            | `1.8.2`              |
-| `2.8.1` | `1.8.1`    | `1.8.1`      | `removed`            | `1.8.1`              |
-| `2.8.0` | `1.8.0`    | `1.8.0`      | `removed`            | `1.8.0`              |
-| `2.7.3` | `1.7.4`    | `1.7.4`      | `removed`            | `1.7.4`              |
-| `2.7.2` | `1.7.3`    | `1.7.3`      | `removed`            | `1.7.3`              |
-| `2.7.1` | `1.7.1`    | `1.7.1`      | `removed`            | `1.7.1`              |
-| `2.7.0` | `1.7.0`    | `1.7.0`      | `removed`            | `1.7.0`              |
-| `2.6.0` | `1.6.0`    | `1.6.0`      | `removed`            | `1.6.0`              |
+| `2.9.1` | `1.9.1`    | `1.9.1`      | `removed`            | `1.9.1`              |
+| `2.9.0`                            | `1.9.0`    | `1.9.0`      | `removed`            | `1.9.0`              |
+| `2.8.5`                            | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
+| `2.8.4`                            | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
+| `2.8.3`                            | `1.8.3`    | `1.8.3`      | `removed`            | `1.8.3`              |
+| `2.8.2`                            | `1.8.2`    | `1.8.2`      | `removed`            | `1.8.2`              |
+| `2.8.1`                            | `1.8.1`    | `1.8.1`      | `removed`            | `1.8.1`              |
+| `2.8.0`                            | `1.8.0`    | `1.8.0`      | `removed`            | `1.8.0`              |
+| `2.7.3`                            | `1.7.4`    | `1.7.4`      | `removed`            | `1.7.4`              |
+| `2.7.2`                            | `1.7.3`    | `1.7.3`      | `removed`            | `1.7.3`              |
+| `2.7.1`                            | `1.7.1`    | `1.7.1`      | `removed`            | `1.7.1`              |
+| `2.7.0`                            | `1.7.0`    | `1.7.0`      | `removed`            | `1.7.0`              |
 | `2.0.11`                           | `1.2.3`    | `1.2.3`      | `removed`            | `1.2.2`              |
 | `2.0.0`                            | `1.2.0`    | `1.2.0`      | `removed`            | `1.2.0`              |
 | `1.1.28`                           | `1.1.0`    | `1.1.0`      | `1.1.0`              | `1.1.1`              |
@@ -35,15 +53,15 @@ For more information and installation instructions see the official documentatio
 To install the latest stable chart with the release name `akv2k8s`:
 
 ```bash
-helm repo add spv-charts http://charts.spvapi.no
+helm repo add spv-charts https://charts.spvapi.no
 helm install akv2k8s spv-charts/akv2k8s
 ```
 
 To install this chart version explicitly:
 
 ```bash
-helm repo add spv-charts http://charts.spvapi.no
-helm install akv2k8s spv-charts/akv2k8s --version 2.9.0
+helm repo add spv-charts https://charts.spvapi.no
+helm install akv2k8s spv-charts/akv2k8s --version 2.9.1
 ```
 
 ## The AzureKeyVaultSecret CRD
@@ -85,7 +103,7 @@ kubectl apply -f https://raw.githubusercontent.com/SparebankenVest/azure-key-vau
 | controller.name | string | `"controller"` | Name |
 | controller.enabled | bool | `true` | Whether to install the controller |
 | controller.image.repository | string | `"spvest/azure-keyvault-controller"` | Image repository that contains the controller image |
-| controller.image.tag | string | `"1.9.0"` | Image tag |
+| controller.image.tag | string | `"1.9.1"` | Image tag |
 | controller.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for controller |
 | controller.logLevel | string | `nil` | Override global log level info=2, debug=4, trace=6 |
 | controller.logFormat | string | `nil` | Override global log format text or json |
@@ -96,6 +114,7 @@ kubectl apply -f https://raw.githubusercontent.com/SparebankenVest/azure-key-vau
 | controller.serviceAccount.labels | object | `{}` | Controller service account labels |
 | controller.rbac | object | `{"create":null}` | Override global.rbac to create the controller rbac only |
 | controller.rbac.create | bool | `nil` | Override global.rbac.create |
+| controller.automountServiceAccountToken | bool | `true` | If set to `false`, must manually mount Kubernetes API credentials |
 | controller.podSecurityContext | string | `nil` | Security context set on a pod level |
 | controller.priorityClassName | string | `""` | Controller PriorityClass name |
 | controller.securityContext.allowPrivilegeEscalation | bool | `true` | Must be `true` if using aks identity - can be set to false if userDefinedMSI is enabled, or Azure AD Pod Identity is used |
@@ -123,23 +142,27 @@ kubectl apply -f https://raw.githubusercontent.com/SparebankenVest/azure-key-vau
 | env_injector.keyVaultAuth | string | `nil` | Override global - azureCloudConfig (aks credentials) or environment (custom) |
 | env_injector.authService | bool | `true` | Set to false to provide azure key vault credentials locally (through e.g. env vars) in each pod |
 | env_injector.image.repository | string | `"spvest/azure-keyvault-webhook"` | Image repository that contains the env-injector image |
-| env_injector.image.tag | string | `"1.9.0"` | Image tag |
+| env_injector.image.tag | string | `"1.9.1"` | Image tag |
 | env_injector.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for env-injector |
 | env_injector.replicaCount | int | `2` | Number of env-injector replicas |
 | env_injector.envImage.repository | string | `"spvest/azure-keyvault-env"` | Image repository that contains the vaultenv image |
-| env_injector.envImage.tag | string | `"1.9.0"` | Image tag |
+| env_injector.envImage.tag | string | `"1.9.1"` | Image tag |
 | env_injector.envImage.pullPolicy | string | `"IfNotPresent"` | Image pull policy for vaultenv |
 | env_injector.logLevel | string | `nil` | Override global log level info=2, debug=4, trace=6 |
 | env_injector.logFormat | string | `nil` | Override global log format text or json |
+| env_injector.certificate.caGeneration | string | `"0"` | Online Helm upgrades reuse the release's generated CA. Change this value to rotate it deliberately, then recreate injected Pods. Offline template rendering cannot look up the existing CA and generates a new one. |
+| env_injector.certificate.renewPodCertificates | bool | `true` | Renew Pod-owned client certificates within 30 days of expiry. Requires the controller, the same CA and get on Pods for the controller account. |
 | env_injector.certificate.useCertManager | bool | `false` | Use cert-manager to handle webhook certificates, if `false` and `env_injector.webhook.certificate.custom.enabled=false` certificates and CA is generated by Helm |
 | env_injector.certificate.custom.enabled | bool | `false` | Use custom cert to handle webhook certificates, if `false` and `env_injector.webhook.certificate.useCertManager=false` certificates and CA is generated by Helm. |
 | env_injector.certificate.custom.server.tls.crt | string | `nil` | Custom TLS certificate, required when `env_injector.certificate.custom.enabled=true` |
 | env_injector.certificate.custom.server.tls.key | string | `nil` | Custom TLS key, required when `env_injector.certificate.custom.enabled=true` |
 | env_injector.certificate.custom.ca.crt | string | `nil` | Custom CA certificate, required when `env_injector.certificate.custom.enabled=true` |
+| env_injector.automountServiceAccountToken | bool | `true` | If set to `false`, must manually mount Kubernetes API credentials |
 | env_injector.podSecurityContext | string | `nil` | Security context set on a pod level |
 | env_injector.securityContext.allowPrivilegeEscalation | bool | `true` | Must be `true` if using aks identity - can be set to false if userDefinedMSI is enabled, or Azure AD Pod Identity is used |
 | env_injector.namespaceLabelSelector.label.name | string | `"azure-key-vault-env-injection"` | Webhook will only trigger i namespaces with this label |
 | env_injector.namespaceLabelSelector.label.value | string | `"enabled"` | Whether the namespace selector is enabled |
+| env_injector.dockerImageInspection.trustedRegistries | list | `[]` | Exact registry hosts allowed to use authenticated image inspection. Other hosts use anonymous HTTPS. Explicit container commands skip inspection. |
 | env_injector.dockerImageInspection.timeout | int | `20` | Timeout in seconds |
 | env_injector.service.type | string | `"ClusterIP"` |  |
 | env_injector.service.externalTlsPort | int | `443` | External webhook and health tls port |
