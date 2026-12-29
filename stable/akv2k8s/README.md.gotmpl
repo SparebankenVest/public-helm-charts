@@ -1,5 +1,23 @@
 # {{ template "chart.name" . }} Helm Chart (Helm 3)
 
+> [!WARNING]
+> **akv2k8s is deprecated.** This is the final chart release from the current maintainers. We will not publish further security updates. Plan to migrate or maintain an independent fork.
+
+## Upgrading to 2.9.1
+
+Before upgrading, list the exact registry hosts that require authenticated image inspection. The default is anonymous HTTPS. Containers with explicit commands skip image inspection.
+
+```yaml
+env_injector:
+  dockerImageInspection:
+    trustedRegistries:
+      - myregistry.azurecr.io
+```
+
+Review existing output ownership and shared keys. Keep `certificate.caGeneration` unchanged under `env_injector` to reuse the generated CA during an online Helm upgrade. Offline rendering cannot retrieve the existing CA. Certificate renewal requires the controller to have `get` on Pods.
+
+**Recreate injected Pods after upgrading.** See the [application upgrade guide and remaining trust boundary](https://github.com/SparebankenVest/azure-key-vault-to-kubernetes/blob/master/CHANGELOG-1.9.md#version-191).
+
 {{ template "chart.description" . }}
 
 {{ template "chart.badgesSection" . }}
@@ -14,7 +32,8 @@ For more information and installation instructions see the official documentatio
 
 | Helm Chart                         | Controller | Env Injector | CA Bundle Controller | Env Injector Sidecar |
 | ---------------------------------- | ---------- | ------------ | -------------------- | -------------------- |
-| `{{ template "chart.version" . }}` | `1.9.0`    | `1.9.0`      | `removed`            | `1.9.0`              |
+| `{{ template "chart.version" . }}` | `1.9.1`    | `1.9.1`      | `removed`            | `1.9.1`              |
+| `2.9.0`                            | `1.9.0`    | `1.9.0`      | `removed`            | `1.9.0`              |
 | `2.8.5`                            | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
 | `2.8.4`                            | `1.8.4`    | `1.8.4`      | `removed`            | `1.8.4`              |
 | `2.8.3`                            | `1.8.3`    | `1.8.3`      | `removed`            | `1.8.3`              |
@@ -34,14 +53,14 @@ For more information and installation instructions see the official documentatio
 To install the latest stable chart with the release name `{{ template "chart.name" . }}`:
 
 ```bash
-helm repo add spv-charts http://charts.spvapi.no
+helm repo add spv-charts https://charts.spvapi.no
 helm install {{ template "chart.name" . }} spv-charts/{{ template "chart.name" . }}
 ```
 
 To install this chart version explicitly:
 
 ```bash
-helm repo add spv-charts http://charts.spvapi.no
+helm repo add spv-charts https://charts.spvapi.no
 helm install {{ template "chart.name" . }} spv-charts/{{ template "chart.name" . }} --version {{ template "chart.version" . }}
 ```
 

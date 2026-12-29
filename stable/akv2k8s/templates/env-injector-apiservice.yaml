@@ -4,7 +4,20 @@
 {{- $caCrt := "" }}
 {{- $caKey := "" }}
 {{- if and (not .Values.env_injector.certificate.custom.enabled) (not .Values.env_injector.certificate.useCertManager) }}
-{{- $ca := genCA "svc-cat-ca" 3650 }}
+{{- /* Keep the signing identity across online upgrades. Client Secrets and
+       pending Pod certificate requests are both bound to this CA. */}}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace (include "envinjector.rootCACertificate" .) }}
+{{- $generation := .Values.env_injector.certificate.caGeneration | toString }}
+{{- $ca := dict }}
+{{- if and $existing (eq (default "0" (index (default dict $existing.metadata.annotations) "akv2k8s.io/ca-generation")) $generation) }}
+  {{- $annotations := default dict $existing.metadata.annotations }}
+  {{- if or (ne (index $annotations "meta.helm.sh/release-name") .Release.Name) (ne (index $annotations "meta.helm.sh/release-namespace") .Release.Namespace) }}
+    {{- fail "Refusing to reuse a webhook CA not owned by this Helm release" }}
+  {{- end }}
+  {{- $ca = buildCustomCert (required "Missing webhook CA certificate" (index $existing.data "tls.crt")) (required "Missing webhook CA key" (index $existing.data "tls.key")) }}
+{{- else }}
+  {{- $ca = genCA "svc-cat-ca" 3650 }}
+{{- end }}
 {{- $svcName := include "akv2k8s.envinjector.fullname" . }}
 {{- $cn := printf "%s.%s.svc" $svcName .Release.Namespace }}
 {{- $altName1 := printf "%s.cluster.local" $cn }}
@@ -38,6 +51,10 @@ kind: Secret
 metadata:
   name: {{ template "envinjector.rootCACertificate" . }}
   namespace: {{ .Release.Namespace }}
+  {{- if not .Values.env_injector.certificate.custom.enabled }}
+  annotations:
+    akv2k8s.io/ca-generation: {{ .Values.env_injector.certificate.caGeneration | quote }}
+  {{- end }}
   labels:
     {{- include "akv2k8s.labels" . | nindent 4 }}
 type: kubernetes.io/tls

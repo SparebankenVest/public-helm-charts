@@ -23,12 +23,10 @@ rules:
 - apiGroups:
   - ""
   resources:
-  - secrets # in order to create secret for client cert
+  - secrets # create a new client certificate and verify the mounted certificate
   verbs:
   - create
-  - update
   - get
-  - list
 - apiGroups:
   - ""
   resources:
